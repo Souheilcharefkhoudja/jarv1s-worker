@@ -579,7 +579,7 @@ select.form-input{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg
 // ══════════════════════════════════════════════════════
 const CONFIG = {
   GAS_URL: "https://script.google.com/macros/s/AKfycbxc8Bxw0eFXX595oSEB02OhPaLRSZAHQ7DUC398bfZKwWm82Tlx5dFqGTi2G-33_zt_/exec",
-  DEMO_MODE: true  // set true to test without GAS
+  DEMO_MODE: false  // set true to test without GAS
 };
 
 
@@ -618,13 +618,7 @@ async function submitPin(){
   if(CONFIG.DEMO_MODE){const pins={1:'4821',2:'7356'};if(pinBuffer!==pins[selectedWorker]){showLoginError('PIN incorrect.');clearPin();return;}state.worker=selectedWorker;state.token='demo';enterApp();return;}
   try{
     const res=await gasGet({action:'worker_login',worker:selectedWorker,pin:pinBuffer});
-    if(res.ok){
-      state.worker=selectedWorker;
-      state.token=res.token;
-      localStorage.setItem('nutsa_wtoken',res.token);
-      localStorage.setItem('nutsa_wnum',selectedWorker);
-      enterApp();
-    }
+    if(res.ok){state.worker=selectedWorker;state.token=res.token;localStorage.setItem('nutsa_wtoken',res.token);localStorage.setItem('nutsa_wnum',selectedWorker);enterApp();}
     else{showLoginError('PIN incorrect.');clearPin();}
   }catch(e){showLoginError('Erreur connexion.');clearPin();}
 }
@@ -634,15 +628,7 @@ function showLoginError(msg){
   document.querySelectorAll('.pin-dot').forEach(d=>{d.style.background='var(--red)';d.style.borderColor='var(--red)';});
   setTimeout(()=>document.querySelectorAll('.pin-dot').forEach(d=>{d.style.background='';d.style.borderColor='';}),600);
 }
-function logout(){
-  localStorage.removeItem('nutsa_wtoken');
-  localStorage.removeItem('nutsa_wnum');
-  state.worker=null;state.token=null;state.orders=[];
-  document.getElementById('app-screen').style.display='none';
-  document.getElementById('login-screen').style.display='flex';
-  clearPin();selectedWorker=null;
-  document.querySelectorAll('.worker-btn').forEach(b=>b.classList.remove('active'));
-}
+function logout(){localStorage.removeItem('nutsa_wtoken');localStorage.removeItem('nutsa_wnum');state.worker=null;state.token=null;state.orders=[];document.getElementById('app-screen').style.display='none';document.getElementById('login-screen').style.display='flex';clearPin();selectedWorker=null;document.querySelectorAll('.worker-btn').forEach(b=>b.classList.remove('active'));}
 function enterApp(){document.getElementById('login-screen').style.display='none';const app=document.getElementById('app-screen');app.style.display='flex';app.style.flexDirection='column';document.getElementById('worker-chip').textContent='Worker '+state.worker;populateWilayaSelects();loadProducts();loadOrders();}
 
 // GAS
@@ -663,22 +649,23 @@ function setFilter(f){state.filter=f;document.querySelectorAll('.filter-btn').fo
 function renderOrders(){
   const filtered=state.filter==='all'?state.orders:state.orders.filter(o=>o.status===state.filter);
   const counts={};state.orders.forEach(o=>{counts[o.status]=(counts[o.status]||0)+1;});
-  document.getElementById('fc-all').textContent=state.orders.length;
-  document.getElementById('fc-Pending').textContent=counts['Pending']||0;
-  document.getElementById('fc-Confirmed').textContent=counts['Confirmed']||0;
-  document.getElementById('fc-NoAnswer').textContent=counts['No Answer']||0;
-  document.getElementById('fc-Callback').textContent=counts['Callback']||0;
-  document.getElementById('fc-Cancelled').textContent=counts['Cancelled']||0;
-  document.getElementById('fc-Livr').textContent=counts['Livré']||0;
+  const safe=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
+  safe('fc-all',state.orders.length);
+  safe('fc-Pending',counts['Pending']||0);
+  safe('fc-Confirmed',counts['Confirmed']||0);
+  safe('fc-NoAnswer',counts['No Answer']||0);
+  safe('fc-Callback',counts['Callback']||0);
+  safe('fc-Cancelled',counts['Cancelled']||0);
+  safe('fc-Livré',counts['Livré']||0);
   const confirmed=counts['Confirmed']||0;
   const decided=state.orders.filter(o=>['Confirmed','Cancelled','Livré'].includes(o.status)).length;
   const rate=decided>0?Math.round((confirmed/decided)*100):0;
-  document.getElementById('stat-total').textContent=state.orders.length;
-  document.getElementById('stat-confirmed').textContent=confirmed;
-  document.getElementById('stat-rate').textContent=rate+'%';
-  document.getElementById('stat-noanswer').textContent=counts['No Answer']||0;
-  document.getElementById('stat-pending').textContent=counts['Pending']||0;
-  document.getElementById('orders-label').textContent=state.filter==='all'?state.orders.length+' commandes assignées':filtered.length+' · '+state.filter;
+  safe('stat-total',state.orders.length);
+  safe('stat-confirmed',confirmed);
+  safe('stat-rate',rate+'%');
+  safe('stat-noanswer',counts['No Answer']||0);
+  safe('stat-pending',counts['Pending']||0);
+  safe('orders-label',state.filter==='all'?state.orders.length+' commandes assignées':filtered.length+' · '+state.filter);
   const grid=document.getElementById('orders-grid');
   if(!filtered.length){grid.innerHTML='<div class="empty-state">Aucune commande<small>Aucun résultat pour ce filtre</small></div>';return;}
   grid.innerHTML=filtered.map(renderCard).join('');
@@ -791,11 +778,7 @@ function formatPhone(p){if(!p)return'—';const s=String(p).replace(/\D/g,'');if
 function fmt(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/,/g,' ');}
 
 // BOOT
-window.addEventListener('load',()=>{
-  const token=localStorage.getItem('nutsa_wtoken');
-  const worker=localStorage.getItem('nutsa_wnum');
-  if(token&&worker){state.token=token;state.worker=Number(worker);selectedWorker=Number(worker);enterApp();}
-});
+window.addEventListener('load',()=>{const token=localStorage.getItem('nutsa_wtoken');const worker=localStorage.getItem('nutsa_wnum');if(token&&worker){state.token=token;state.worker=Number(worker);selectedWorker=Number(worker);enterApp();}});
 setInterval(()=>{if(state.worker)loadOrders();},90000);
 </script>
 </body>
