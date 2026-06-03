@@ -618,7 +618,13 @@ async function submitPin(){
   if(CONFIG.DEMO_MODE){const pins={1:'4821',2:'7356'};if(pinBuffer!==pins[selectedWorker]){showLoginError('PIN incorrect.');clearPin();return;}state.worker=selectedWorker;state.token='demo';enterApp();return;}
   try{
     const res=await gasGet({action:'worker_login',worker:selectedWorker,pin:pinBuffer});
-    if(res.ok){state.worker=selectedWorker;state.token=res.token;sessionStorage.setItem('nutsa_wtoken',res.token);sessionStorage.setItem('nutsa_wnum',selectedWorker);enterApp();}
+    if(res.ok){
+      state.worker=selectedWorker;
+      state.token=res.token;
+      localStorage.setItem('nutsa_wtoken',res.token);
+      localStorage.setItem('nutsa_wnum',selectedWorker);
+      enterApp();
+    }
     else{showLoginError('PIN incorrect.');clearPin();}
   }catch(e){showLoginError('Erreur connexion.');clearPin();}
 }
@@ -628,7 +634,15 @@ function showLoginError(msg){
   document.querySelectorAll('.pin-dot').forEach(d=>{d.style.background='var(--red)';d.style.borderColor='var(--red)';});
   setTimeout(()=>document.querySelectorAll('.pin-dot').forEach(d=>{d.style.background='';d.style.borderColor='';}),600);
 }
-function logout(){sessionStorage.removeItem('nutsa_wtoken');sessionStorage.removeItem('nutsa_wnum');state.worker=null;state.token=null;state.orders=[];document.getElementById('app-screen').style.display='none';document.getElementById('login-screen').style.display='flex';clearPin();selectedWorker=null;document.querySelectorAll('.worker-btn').forEach(b=>b.classList.remove('active'));}
+function logout(){
+  localStorage.removeItem('nutsa_wtoken');
+  localStorage.removeItem('nutsa_wnum');
+  state.worker=null;state.token=null;state.orders=[];
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  clearPin();selectedWorker=null;
+  document.querySelectorAll('.worker-btn').forEach(b=>b.classList.remove('active'));
+}
 function enterApp(){document.getElementById('login-screen').style.display='none';const app=document.getElementById('app-screen');app.style.display='flex';app.style.flexDirection='column';document.getElementById('worker-chip').textContent='Worker '+state.worker;populateWilayaSelects();loadProducts();loadOrders();}
 
 // GAS
@@ -777,7 +791,11 @@ function formatPhone(p){if(!p)return'—';const s=String(p).replace(/\D/g,'');if
 function fmt(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/,/g,' ');}
 
 // BOOT
-window.addEventListener('load',()=>{const token=sessionStorage.getItem('nutsa_wtoken');const worker=sessionStorage.getItem('nutsa_wnum');if(token&&worker){state.token=token;state.worker=Number(worker);selectedWorker=Number(worker);enterApp();}});
+window.addEventListener('load',()=>{
+  const token=localStorage.getItem('nutsa_wtoken');
+  const worker=localStorage.getItem('nutsa_wnum');
+  if(token&&worker){state.token=token;state.worker=Number(worker);selectedWorker=Number(worker);enterApp();}
+});
 setInterval(()=>{if(state.worker)loadOrders();},90000);
 </script>
 </body>
