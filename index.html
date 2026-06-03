@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nutsa — Espace Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fraunces:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFAF7;--paper-warm:#F5F1E8;--paper-mid:#EDE9E0;
+  --ink:#1A1A1A;--ink-soft:#5A5A5A;--ink-muted:#9A9A9A;
+  --rule:#E8E4DC;--rule-soft:#F0EDE6;
+  --red:#B6342B;--red-deep:#8E2620;--red-tint:rgba(182,52,43,.1);
+  --green:#4F6B3A;--green-mid:#7E9B5C;--green-tint:rgba(79,107,58,.12);
+  --gold:#C4A04A;--gold-deep:#8A6D1F;--gold-tint:rgba(196,160,74,.14);
+  --purple:#8E6FA8;--purple-tint:rgba(142,111,168,.14);
+  --orange:#C97B4F;--orange-tint:rgba(201,123,79,.14);
+  --blue:#3E6FA5;--blue-tint:rgba(62,111,165,.12);
+  --display:"Fraunces",Georgia,serif;
+  --body:"Manrope",system-ui,sans-serif;
+  --arabic:"Cairo",sans-serif;
+  --mono:"DM Mono",monospace;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(26,26,26,.08);
+  --shadow-card:0 1px 3px rgba(26,26,26,.06),0 8px 24px rgba(26,26,26,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── LOGIN ─────────────────────────────────────── */
+#login-screen{
+  position:fixed;inset:0;z-index:100;
+  background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;
+}
+#login-screen::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.04) 1px,transparent 0);
+  background-size:28px 28px;pointer-events:none;
+}
+.login-brand{text-align:center;margin-bottom:40px;position:relative;z-index:1}
+.login-brand .logo{font-family:var(--display);font-weight:300;font-size:52px;color:#fff;letter-spacing:-.03em;line-height:1}
+.login-brand .logo em{font-style:italic;color:var(--red);font-weight:400}
+.login-brand .sub{font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:10px;font-weight:600}
+
+.login-box{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:20px;padding:36px 32px;width:340px;
+  position:relative;z-index:1;backdrop-filter:blur(10px);
+}
+.worker-select{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.worker-btn{
+  padding:14px 8px;border:1px solid rgba(255,255,255,.15);border-radius:10px;
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);
+  font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s ease;text-align:center;
+}
+.worker-btn:hover{border-color:rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.1)}
+.worker-btn.active{border-color:var(--red);background:rgba(182,52,43,.2);color:#fff}
+.worker-btn .name{display:block;font-size:10px;font-weight:500;opacity:.6;margin-top:3px;letter-spacing:.08em;text-transform:uppercase}
+
+.pin-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:600;margin-bottom:12px;text-align:center}
+.pin-display{
+  display:flex;justify-content:center;gap:12px;margin-bottom:24px;height:14px;align-items:center;
+}
+.pin-dot{
+  width:12px;height:12px;border-radius:50%;
+  background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.3);
+  transition:all .15s ease;
+}
+.pin-dot.filled{background:#fff;border-color:#fff;transform:scale(1.1)}
+
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pin-key{
+  padding:16px 8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;
+  background:rgba(255,255,255,.06);color:#fff;
+  font-family:var(--mono);font-size:20px;font-weight:500;
+  cursor:pointer;transition:all .15s ease;text-align:center;user-select:none;
+}
+.pin-key:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+.pin-key:active{transform:scale(.94);background:rgba(255,255,255,.2)}
+.pin-key.backspace{font-size:16px;color:rgba(255,255,255,.5)}
+.pin-key.submit{
+  background:var(--red);border-color:var(--red);
+  font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+}
+.pin-key.submit:hover{background:var(--red-deep);border-color:var(--red-deep)}
+.pin-key.zero{grid-column:2}
+
+.login-error{
+  margin-top:18px;padding:12px 16px;background:rgba(182,52,43,.2);border:1px solid rgba(182,52,43,.4);
+  border-radius:8px;color:#ff8a80;font-size:13px;font-weight:600;text-align:center;
+  display:none;
+}
+.login-error.show{display:block}
+
+/* ── APP ────────────────────────────────────────── */
+#app-screen{display:none;flex-direction:column;height:100vh;overflow:hidden}
+
+/* Header */
+.app-header{
+  background:var(--ink);color:#fff;
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;flex-shrink:0;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.header-brand{font-family:var(--display);font-weight:300;font-size:22px;letter-spacing:-.02em}
+.header-brand em{font-style:italic;color:var(--red);font-weight:400}
+.header-worker{display:flex;align-items:center;gap:12px}
+.worker-chip{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:999px;padding:5px 14px;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+}
+.logout-btn{
+  background:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;
+  padding:5px 12px;color:rgba(255,255,255,.5);font-family:var(--body);
+  font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;
+}
+.logout-btn:hover{border-color:rgba(255,255,255,.5);color:#fff}
+
+/* Stats bar */
+.stats-bar{
+  background:var(--paper-warm);border-bottom:1px solid var(--rule);
+  padding:10px 24px;display:flex;gap:24px;align-items:center;flex-shrink:0;overflow-x:auto;
+}
+.stat-chip{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stat-chip .label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+.stat-chip .val{font-family:var(--display);font-weight:500;font-size:18px;color:var(--ink);letter-spacing:-.01em}
+.stat-chip .val.green{color:var(--green)}
+.stat-chip .val.red{color:var(--red)}
+.stat-chip .val.gold{color:var(--gold-deep)}
+.stat-divider{width:1px;height:24px;background:var(--rule);flex-shrink:0}
+
+/* Filters */
+.filters{
+  padding:12px 24px;border-bottom:1px solid var(--rule);
+  display:flex;gap:8px;overflow-x:auto;flex-shrink:0;background:#fff;
+}
+.filters::-webkit-scrollbar{display:none}
+.filter-btn{
+  padding:7px 16px;border-radius:999px;border:1.5px solid var(--rule);
+  background:transparent;color:var(--ink-soft);font-family:var(--body);
+  font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.filter-btn:hover{border-color:var(--ink);color:var(--ink)}
+.filter-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.filter-btn[data-f="Confirmed"].active{background:var(--green);border-color:var(--green)}
+.filter-btn[data-f="Pending"].active{background:var(--gold-deep);border-color:var(--gold-deep)}
+.filter-btn[data-f="No Answer"].active{background:var(--orange);border-color:var(--orange)}
+.filter-btn[data-f="Callback"].active{background:var(--purple);border-color:var(--purple)}
+.filter-btn[data-f="Cancelled"].active{background:var(--red);border-color:var(--red)}
+.filter-btn[data-f="Livré"].active{background:var(--green);border-color:var(--green)}
+.filter-count{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);
+  font-size:10px;font-weight:800;margin-left:4px;
+}
+.filter-btn:not(.active) .filter-count{background:var(--rule);color:var(--ink-soft)}
+
+/* Orders area */
+.orders-area{flex:1;overflow-y:auto;padding:20px 24px 100px}
+.orders-area::-webkit-scrollbar{width:6px}
+.orders-area::-webkit-scrollbar-track{background:transparent}
+.orders-area::-webkit-scrollbar-thumb{background:var(--rule);border-radius:999px}
+
+.orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+
+/* Order card */
+.order-card{
+  background:#fff;border:1.5px solid var(--rule);border-radius:var(--radius);
+  box-shadow:var(--shadow-card);overflow:hidden;transition:all .25s ease;
+}
+.order-card:hover{box-shadow:0 4px 20px rgba(26,26,26,.12);transform:translateY(-1px)}
+.order-card.status-Confirmed{border-color:rgba(79,107,58,.3)}
+.order-card.status-Cancelled{border-color:rgba(182,52,43,.25);opacity:.75}
+.order-card.status-Livré{border-color:rgba(79,107,58,.4);opacity:.8}
+
+.card-head{
+  padding:14px 18px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--rule-soft);
+}
+.card-order-num{font-family:var(--display);font-style:italic;font-size:15px;color:var(--orange);font-weight:500}
+.card-time{font-size:11px;color:var(--ink-muted);font-weight:500;letter-spacing:.04em}
+.status-badge{
+  padding:3px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+}
+.status-badge.Pending{background:var(--gold-tint);color:var(--gold-deep)}
+.status-badge.Confirmed{background:var(--green-tint);color:var(--green)}
+.status-badge.Cancelled{background:var(--red-tint);color:var(--red-deep)}
+.status-badge.Callback{background:var(--purple-tint);color:var(--purple)}
+.status-badge.No\.Answer,.status-badge[class*="No"]{background:var(--orange-tint);color:var(--orange)}
+.status-badge.Livré{background:var(--green-tint);color:var(--green)}
+
+.card-body{padding:14px 18px}
+.customer-name{font-weight:700;font-size:16px;color:var(--ink);margin-bottom:4px}
+.card-info{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.info-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)}
+.info-row .ico{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+.info-row strong{color:var(--ink);font-weight:600}
+
+.phone-btn{
+  display:flex;align-items:center;gap:10px;
+  background:var(--paper-warm);border:1.5px solid var(--rule);border-radius:10px;
+  padding:10px 14px;text-decoration:none;color:var(--ink);
+  font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:.04em;
+  transition:all .2s;margin-bottom:12px;
+}
+.phone-btn:hover{background:var(--green-tint);border-color:var(--green-mid);color:var(--green)}
+.phone-btn .call-label{font-family:var(--body);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin-left:auto}
+.phone-btn:hover .call-label{color:var(--green)}
+
+.product-tag{
+  display:inline-block;background:var(--paper-warm);border:1px solid var(--rule);
+  border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink-soft);
+  margin:2px;
+}
+.product-tag strong{color:var(--ink)}
+
+.card-actions{
+  padding:12px 18px 14px;border-top:1px solid var(--rule-soft);
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.action-btn{
+  flex:1;min-width:80px;padding:9px 8px;border-radius:8px;border:1.5px solid;
+  font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;text-align:center;
+}
+.action-btn.confirm{background:var(--green);border-color:var(--green);color:#fff}
+.action-btn.confirm:hover{background:var(--green-mid);border-color:var(--green-mid)}
+.action-btn.noanswer{background:var(--orange-tint);border-color:var(--orange);color:var(--orange)}
+.action-btn.noanswer:hover{background:var(--orange);color:#fff}
+.action-btn.callback{background:var(--purple-tint);border-color:var(--purple);color:var(--purple)}
+.action-btn.callback:hover{background:var(--purple);color:#fff}
+.action-btn.cancel{background:var(--red-tint);border-color:rgba(182,52,43,.3);color:var(--red-deep)}
+.action-btn.cancel:hover{background:var(--red);border-color:var(--red);color:#fff}
+.action-btn.edit{background:transparent;border-color:var(--rule);color:var(--ink-soft);min-width:auto;flex:0}
+.action-btn.edit:hover{border-color:var(--ink);color:var(--ink)}
+.action-btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* Empty state */
+.empty-state{
+  text-align:center;padding:80px 24px;
+  font-family:var(--display);font-weight:300;font-size:28px;font-style:italic;color:var(--ink-muted);
+}
+.empty-state small{display:block;font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink-muted);margin-top:12px;font-style:normal}
+
+/* Loading */
+.loading-state{text-align:center;padding:60px;color:var(--ink-muted);font-size:14px;font-weight:600;letter-spacing:.08em}
+.spinner{display:inline-block;width:28px;height:28px;border:2.5px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* FAB */
+.fab{
+  position:fixed;bottom:28px;right:28px;z-index:50;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--ink);color:#fff;border:none;
+  font-size:24px;cursor:pointer;box-shadow:0 4px 20px rgba(26,26,26,.3);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.fab:hover{background:var(--red);transform:scale(1.08);box-shadow:0 6px 28px rgba(182,52,43,.35)}
+
+/* ── MODALS ─────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(26,26,26,.6);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{
+  background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:560px;
+  max-height:92vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.7,.3,1);
+  padding:8px 0 env(safe-area-inset-bottom);
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--rule);border-radius:999px;margin:12px auto 20px;display:block}
+.modal-head{padding:0 24px 20px;border-bottom:1px solid var(--rule)}
+.modal-head h2{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:-.02em;margin:0 0 4px}
+.modal-head h2 em{font-style:italic;color:var(--red)}
+.modal-head .sub{font-size:12px;color:var(--ink-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.modal-body{padding:24px}
+
+/* Form */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+.form-input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--rule);border-radius:10px;
+  font-family:var(--body);font-size:14px;color:var(--ink);background:#fff;
+  transition:border-color .2s;outline:none;
+}
+.form-input:focus{border-color:var(--ink)}
+.form-input select{appearance:none}
+select.form-input{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235A5A5A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* Products in form */
+.product-lines{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.product-line{display:grid;grid-template-columns:1fr 80px 32px;gap:8px;align-items:center}
+.product-line select{font-size:13px}
+.product-line input[type=number]{text-align:center;padding:12px 8px;font-size:14px;font-weight:600}
+.remove-product-btn{
+  width:32px;height:32px;border-radius:8px;border:1.5px solid var(--rule);
+  background:transparent;color:var(--ink-muted);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.remove-product-btn:hover{background:var(--red-tint);border-color:var(--red);color:var(--red)}
+.add-product-line-btn{
+  padding:9px 14px;border:1.5px dashed var(--rule);border-radius:8px;
+  background:transparent;color:var(--ink-soft);font-family:var(--body);
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;width:100%;
+}
+.add-product-line-btn:hover{border-color:var(--ink);color:var(--ink);background:var(--paper-warm)}
+
+.modal-foot{padding:16px 24px;border-top:1px solid var(--rule);display:flex;gap:12px}
+.btn-primary{
+  flex:1;padding:14px;border-radius:10px;border:none;
+  background:var(--ink);color:#fff;font-family:var(--body);
+  font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;
+}
+.btn-primary:hover{background:var(--red)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{
+  padding:14px 20px;border-radius:10px;border:1.5px solid var(--rule);
+  background:transparent;color:var(--ink-soft);font-family:var(--body);
+  font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);z-index:300;
+  background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;
+  font-size:13px;font-weight:700;letter-spacing:.06em;
+  opacity:0;transition:all .3s ease;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+/* Refresh btn */
+.refresh-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.refresh-row h3{font-family:var(--display);font-weight:400;font-style:italic;font-size:18px;color:var(--ink-soft);margin:0}
+.mini-refresh{
+  padding:6px 14px;border:1px solid var(--rule);border-radius:999px;
+  background:#fff;font-family:var(--body);font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;
+  transition:all .2s;
+}
+.mini-refresh:hover{border-color:var(--ink);color:var(--ink)}
+
+@media(max-width:480px){
+  .orders-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .modal-sheet{max-height:95vh}
+  .stats-bar{gap:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-brand">
+    <div class="logo">Nu<em>t</em>sa</div>
+    <div class="sub">Espace agents · Gestion des commandes</div>
+  </div>
+
+  <div class="login-box">
+    <div class="worker-select">
+      <button class="worker-btn" data-worker="1" onclick="selectWorker(1)">
+        Agent
+        <span class="name">Worker 1</span>
+      </button>
+      <button class="worker-btn" data-worker="2" onclick="selectWorker(2)">
+        Agent
+        <span class="name">Worker 2</span>
+      </button>
+    </div>
+
+    <div class="pin-label">Code PIN</div>
+    <div class="pin-display" id="pin-display">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
+    </div>
+
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key backspace" onclick="pinBackspace()">⌫</button>
+      <button class="pin-key zero" onclick="pinKey('0')">0</button>
+      <button class="pin-key submit" id="pin-submit" onclick="submitPin()">OK</button>
+    </div>
+
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ APP ══ -->
+<div id="app-screen">
+  <div class="app-header">
+    <div class="header-brand">Nu<em>t</em>sa</div>
+    <div class="header-worker">
+      <div class="worker-chip" id="worker-chip">—</div>
+      <button class="logout-btn" onclick="logout()">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <span class="label">Assignées</span>
+      <span class="val" id="stat-total">0</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <span class="label">Confirmées</span>
+      <span class="val green" id="stat-confirmed">0</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <span class="label">Taux</span>
+      <span class="val green" id="stat-rate">0%</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <span class="label">Sans réponse</span>
+      <span class="val gold" id="stat-noanswer">0</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <span class="label">En attente</span>
+      <span class="val" id="stat-pending">0</span>
+    </div>
+  </div>
+
+  <div class="filters" id="filters-bar">
+    <button class="filter-btn active" data-f="all" onclick="setFilter('all')">Tout <span class="filter-count" id="fc-all">0</span></button>
+    <button class="filter-btn" data-f="Pending" onclick="setFilter('Pending')">En attente <span class="filter-count" id="fc-Pending">0</span></button>
+    <button class="filter-btn" data-f="Confirmed" onclick="setFilter('Confirmed')">Confirmé <span class="filter-count" id="fc-Confirmed">0</span></button>
+    <button class="filter-btn" data-f="No Answer" onclick="setFilter('No Answer')">Sans réponse <span class="filter-count" id="fc-NoAnswer">0</span></button>
+    <button class="filter-btn" data-f="Callback" onclick="setFilter('Callback')">Rappel <span class="filter-count" id="fc-Callback">0</span></button>
+    <button class="filter-btn" data-f="Cancelled" onclick="setFilter('Cancelled')">Annulé <span class="filter-count" id="fc-Cancelled">0</span></button>
+    <button class="filter-btn" data-f="Livré" onclick="setFilter('Livré')">Livré <span class="filter-count" id="fc-Livré">0</span></button>
+  </div>
+
+  <div class="orders-area">
+    <div class="refresh-row">
+      <h3 id="orders-label">Chargement…</h3>
+      <button class="mini-refresh" onclick="loadOrders()">↻ Actualiser</button>
+    </div>
+    <div class="orders-grid" id="orders-grid">
+      <div class="loading-state"><div class="spinner"></div><br>Chargement des commandes…</div>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openAddModal()" title="Nouvelle commande">+</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════ EDIT MODAL ═════════════ -->
+<div class="modal-overlay" id="edit-modal" onclick="closeModal('edit-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <span class="modal-handle"></span>
+    <div class="modal-head">
+      <h2>Modifier <em>la commande</em></h2>
+      <div class="sub" id="edit-modal-sub">—</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" id="edit-name" class="form-input" placeholder="Nom du client">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input type="tel" id="edit-phone" class="form-input" placeholder="05XX XXX XXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Wilaya</label>
+          <select id="edit-wilaya" class="form-input" onchange="populateCommunes('edit-commune','edit-wilaya')">
+            <option value="">— wilaya —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commune</label>
+          <select id="edit-commune" class="form-input">
+            <option value="">— commune —</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Produits</label>
+        <div class="product-lines" id="edit-product-lines"></div>
+        <button class="add-product-line-btn" onclick="addProductLine('edit-product-lines')">+ Ajouter un produit</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal('edit-modal')">Annuler</button>
+      <button class="btn-primary" onclick="saveEdit()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ ADD MODAL ════════════ -->
+<div class="modal-overlay" id="add-modal" onclick="closeModal('add-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <span class="modal-handle"></span>
+    <div class="modal-head">
+      <h2>Nouvelle <em>commande</em></h2>
+      <div class="sub">Saisie manuelle · Téléphone</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" id="add-name" class="form-input" placeholder="Nom du client">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input type="tel" id="add-phone" class="form-input" placeholder="05XX XXX XXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Wilaya</label>
+          <select id="add-wilaya" class="form-input" onchange="populateCommunes('add-commune','add-wilaya')">
+            <option value="">— wilaya —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commune</label>
+          <select id="add-commune" class="form-input">
+            <option value="">— commune —</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Produits</label>
+        <div class="product-lines" id="add-product-lines"></div>
+        <button class="add-product-line-btn" onclick="addProductLine('add-product-lines')">+ Ajouter un produit</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModal('add-modal')">Annuler</button>
+      <button class="btn-primary" onclick="saveNewOrder()">Créer la commande</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONFIG — update GAS_URL with your Apps Script URL
+// ══════════════════════════════════════════════════════
+const CONFIG = {
+  GAS_URL: "https://script.google.com/macros/s/AKfycbxc8Bxw0eFXX595oSEB02OhPaLRSZAHQ7DUC398bfZKwWm82Tlx5dFqGTi2G-33_zt_/exec",
+  DEMO_MODE: true  // set true to test without GAS
+};
+
+
+// WILAYA DATA
+const WILAYAS_DATA = {"01 — Adrar": ["Adrar", "Tamest", "Charouine", "Reggane", "In Zghmir", "Tit", "Ksar Kaddour", "Sali", "Bouda", "Timokten", "Aougrout", "Fenoughil", "Tamentit", "Tamantit", "Zaouiet Kounta"], "02 — Chlef": ["Chlef", "Tenes", "Benairia", "El Karimia", "Taougrit", "Beni Haoua", "Sobha", "Harchoun", "Ouled Fares", "Sidi Akkacha", "Boukadir", "Beni Rached", "Talassa", "Herenfa", "Oued Goussine"], "03 — Laghouat": ["Laghouat", "Ksar El Hirane", "El Kihia", "Sidi Makhlouf", "Hassi R'Mel", "Aflou", "El Ghicha", "Oued Morra", "Hassi Delaa", "Tadjemout", "Tadjrouna", "Brida", "El Assafia", "Kheneg", "Gueltat Sidi Saad"], "04 — Oum El Bouaghi": ["Oum El Bouaghi", "Ain Beida", "Ain M'lila", "F'Kirina", "Ain Babouche", "Ksar Sbahi", "Dhalaa", "Sigus", "Ain Diss", "Ain Kercha", "Meskiana", "Souk Naamane", "Telerghma", "Gosbat", "Oued Nini"], "05 — Batna": ["Batna", "Ghassira", "Maafa", "Merouana", "Tazoult", "N'Gaous", "Seggana", "Arris", "Timgad", "Ichmoul", "Fesdis", "Rahouia", "Ain Yagout", "Bouzina", "Chemora"], "06 — Béjaia": ["Bejaia", "Amizour", "Ferraoun", "Taourirt Ighil", "Chemini", "Taskriout", "Tamokra", "Draa El Caid", "Kherraga", "Sidi Aich", "El Kseur", "Melbou", "Akfadou", "Toudja", "Tifra", "Souk El Tenine", "Mekla", "Boudjellil", "Tazmalt"], "07 — Biskra": ["Biskra", "Ouled Djellal", "Sidi Okba", "M'Chouneche", "El Kantara", "Ain Zaatout", "Tolga", "Zeribet El Oued", "El Outaya", "Branis", "Djemorah", "Tanthelik", "Ain Naga", "Lioua", "Lichana"], "08 — Béchar": ["Bechar", "Meridja", "Lahmar", "Boukais", "Mogheul", "Abadla", "Taghit", "Erg Ferradj", "Beni Ounif", "Kenadsa", "Igli", "El Ouata", "Tabelbala", "Ouled Khoudir", "Kerzaz"], "09 — Blida": ["Blida", "Boufarik", "Bougara", "El Affroun", "Oued El Alleug", "Mouzaia", "Meftah", "Larbaa", "Bouinan", "Guerrouaou", "Ain Romana", "Soumaa", "Bouarfa", "Chiffa", "Ouled Yaich"], "10 — Bouira": ["Bouira", "Aïn Bessem", "Bir Ghbalou", "Lakhdaria", "El Hachimia", "Souk El Khemis", "Kadiria", "Haizer", "Taghzout", "M'Chedellah", "Ridane", "Maala", "Aomar", "Djebahia", "Bouderbala"], "11 — Tamanrasset": ["Tamanrasset", "Abalessa", "Idles", "Tazrouk", "In Ghar", "In Amguel", "Aguemoun", "In Guezzam", "Tin Zaouatine", "In Salah", "Arak", "Foggaret Ezzaouia"], "12 — Tébessa": ["Tebessa", "Bir El Ater", "Cheria", "Stah Guentis", "El Aouinet", "El Ogla", "Safsaf El Ouesra", "Hammamet", "Ain Zerga", "Negrine", "Bir El Mokadem", "El Kouif", "Morsott", "El Ogla Malha", "Oum Ali", "Ouenza", "Ferkane"], "13 — Tlemcen": ["Tlemcen", "Sebdou", "Ghazaouet", "Remchi", "Beni Snous", "Maghnia", "Hennaya", "Bensekrane", "Ouled Mimoun", "Ain Youcef", "Bab El Assa", "Chetouane", "Fellaoucene", "Ain Fezza", "Aïn Nehala", "Marhoum", "Amieur", "Marsa Ben M'Hidi"], "14 — Tiaret": ["Tiaret", "Medroussa", "Ain Bouchekif", "Sidi Ali Mellal", "Ain Zair", "Dahmouni", "Rahouia", "Sougueur", "Mellakou", "Ksar Chellala", "Frenda", "Takhemaret", "Hamadia", "Serghine", "Nadorah"], "15 — Tizi Ouzou": ["Tizi Ouzou", "Ain El Hammam", "Larba Nath Irathen", "Mekla", "Beni Douala", "Boghni", "Draa El Mizan", "Ouacif", "Azeffoun", "Tizi Ghenif", "Iferhounene", "Bouzguen", "Yakouren", "Freha", "Tadmait", "Aghribs", "Ifigha", "Zekri", "Assi Youcef"], "16 — Alger": ["Alger Centre", "Sidi M'Hamed", "El Madania", "Bab El Oued", "Bologhine", "Casbah", "Oued Koriche", "Bir Mourad Rais", "El Biar", "Bouzareah", "Birkhadem", "El Harrach", "Baraki", "Oued Smar", "Bachdjerrah", "Hussein Dey", "Kouba", "Bourouba", "Dar El Beida", "Bab Ezzouar", "Ben Aknoun", "Dely Ibrahim", "Hammamet", "Rais Hamidou", "Djasr Kasentina", "El Mouradia", "Hydra", "Mohammadia", "Bordj El Kiffan", "El Magharia", "Beni Messous", "Les Eucalyptus", "Birtouta", "Tessala El Merdja", "Ouled Chebel", "Sidi Moussa", "Ain Taya", "Bordj El Bahri", "El Marsa", "H'Raoua", "Rouiba", "Reghaia", "Ain Benian", "Staoueli", "Zeralda", "Mahelma", "Rahmania", "Souidania", "Cheraga", "Ouled Fayet", "El Achour", "Draria", "Douera", "Baba Hassen", "Khraicia", "Saoula"], "17 — Djelfa": ["Djelfa", "Messaad", "Hassi Bahbah", "Ain Maabed", "Dar Chioukh", "Sidi Ladjel", "Charef", "El Idrissia", "Beni Yenni", "Guettara", "Birine", "Ain El Ibel", "Hassi El Euch", "M'Liliha", "Ain Feka"], "18 — Jijel": ["Jijel", "Taher", "El Aouana", "Chekfa", "Settara", "El Milia", "Sidi Maarouf", "Erraguene", "Ziama Mansouriah", "El Kennar", "Ghebala", "Ouled Yahia Khedrouce", "Texenna", "Djemaa Beni Habibi", "Bordj T'har"], "19 — Sétif": ["Setif", "El Eulma", "Ain Arnat", "Guidjel", "Beni Aziz", "Amoucha", "Babor", "Ain Oulmene", "Bouandas", "Tizi N'Bechar", "Hammam Guergour", "Salah Bey", "Bir El Arch", "Maoklane", "Boutaleb"], "20 — Saïda": ["Saida", "Sidi Boubekeur", "Ouled Brahim", "Tircount", "Ain Soltane", "Ouled Khaled", "Youb", "Moulay Larbi", "Maamora", "Ain Hadjar", "Hounet", "Sidi Khaled", "Sidi Amar", "Ain Sekhouna", "Thala"], "21 — Skikda": ["Skikda", "El Hadaik", "Azzaba", "Ben Azzouz", "Collo", "Tamalous", "Filfila", "Sidi Mezghiche", "Ain Bouziane", "Zerdezas", "Ouled Habbaba", "Ramdane Djamel", "Oued Zitoun", "Ouldja Boulballout", "Kanoua"], "22 — Sidi Bel Abbès": ["Sidi Bel Abbes", "Tessala", "Sidi Brahim", "Mostefa Ben Brahim", "Telagh", "Sidi Ali Boussidi", "Maroufia", "Sidi Lahcene", "Tenira", "Moulay Slissen", "Mezaourou", "Redjem Demouche", "Ain Tindamine", "Tilmouni", "Badredine El Mokrani"], "23 — Annaba": ["Annaba", "Seraidi", "Berrahel", "El Hadjar", "El Bouni", "Ain Berda", "Chetaibi", "Sidi Amar", "Treat", "Oued El Aneb", "Eulma", "El Ain Ragouba"], "24 — Guelma": ["Guelma", "Hammam Debagh", "Bouchegouf", "Djeballah Khemissi", "Ain Makhlouf", "Oued Zenati", "Ain Ben Beida", "Bouati Mahmoud", "Medjez Sfa", "Hammam N'Bail", "Boumahra Ahmed", "Guelaat Bou Sbaa", "Nechmaya", "Ain Lahdjar", "Khezara"], "25 — Constantine": ["Constantine", "El Khroub", "Hamma Bouziane", "Ibn Ziad", "Zighoud Youcef", "Ain Abid", "Messaoud Boudjriou", "Beni Hamiden", "Didouche Mourad", "Draa Ben Khedda"], "26 — Médéa": ["Medea", "Berrouaghia", "Ouzera", "El Omaria", "Souagui", "Ksar El Boukhari", "Aziz", "Chabounia", "Tablat", "Mezerana", "Tamesguida", "Benchicao", "Seghouane", "Boghar", "Sidi Naamane"], "27 — Mostaganem": ["Mostaganem", "Ain Nouicy", "Hassi Mamach", "Stidia", "Ain Tedles", "Sour", "Mesra", "Ain Sidi Cherif", "Bouguirat", "Kheir Eddine", "Sidi Lakhdar", "Mansourah", "Ouled Boughalem", "Djidiouia", "Sidi Bellater"], "28 — M'Sila": ["M'Sila", "Medjedel", "Hammam Dhalaa", "Ouled Derradj", "Ain El Hadjel", "Khoubana", "Ouled Addi Guebala", "Tarmount", "Sidi Ameur", "Maadid", "Ain El Melh", "Beni Ilmane", "Oultene", "Djebel Messaad", "Sidi M'Hamed"], "29 — Mascara": ["Mascara", "Sig", "Bou Henni", "El Bordj", "Mohammadia", "Tighenif", "Oued Taria", "Ain Fekan", "Hachem", "Ghriss", "Zahana", "Hanacha", "Maoussa", "Oued El Abtal", "Ferraguig"], "30 — Ouargla": ["Ouargla", "Hassi Messaoud", "N'Goussa", "Rouissat", "Ain Beida", "El Borma", "Tebesbest", "Nezla", "Sidi Slimane", "Touggourt", "Balidat Ameur", "Taibet", "Temacine", "El Harihira", "Megarine"], "31 — Oran": ["Oran", "Es Senia", "Bir El Djir", "Sidi Chami", "Gdyel", "Marsa", "Boufatis", "Ain El Turk", "El Kala", "Arzew", "Bethioua", "Ain El Kerma", "Hassi Ben Okba", "Misserghin", "Mers El Kebir", "Oued Tlelat", "Tafraoui", "Bousfer", "El Ancor"], "32 — El Bayadh": ["El Bayadh", "Brezina", "Rogassa", "El Abiodh Sidi Cheikh", "Ghassoul", "Boualem", "Sidi Ameur", "Chellala", "Arbaouat", "Sidi Slimane", "Sidi Tifour", "Kef El Ahmar", "El Bnoud", "Ain El Orak", "Cheguig"], "33 — Illizi": ["Illizi", "Djanet", "Debdeb", "Bordj Omar Driss", "Tin Fouye Tabankort", "In Amenas", "Bordj El Haouass"], "34 — Bordj Bou Arréridj": ["Bordj Bou Arreridj", "Ras El Oued", "Bordj Zemoura", "Mansoura", "El M'hir", "Ben Daoud", "El Achir", "Ain Taghrout", "Sidi Embarek", "Belimour", "Medjana", "Teniet En Nasr", "Djaafra", "Tixter", "Bir Kasdali"], "35 — Boumerdès": ["Boumerdes", "Boudouaou", "Bordj Menaiel", "Issers", "Naciria", "Thenia", "Dellys", "Baghlia", "Sidi Daoud", "Khemis El Khechna", "Chabet El Ameur", "Taourga", "Ouled Hedadj", "Zemmouri", "Laghata"], "36 — El Tarf": ["El Tarf", "El Kala", "Bouhadjar", "Ben M'Hidi", "El Aioun", "Souarekh", "Zerizer", "Boutheldja", "Ain El Assel", "Berrihane", "Lac des Oiseaux", "Oued Zitoun", "Hammam Beni Salah", "Asfour"], "37 — Tindouf": ["Tindouf", "Oum El Assel"], "38 — Tissemsilt": ["Tissemsilt", "Theniet El Had", "Bordj Emir Abdelkader", "Lardjem", "Beni Chaib", "Ammari", "Ouled Bessam", "Maacem", "Bordj Bounaama", "Sidi Slimane", "Melaab", "Sidi Lantri", "Khemisti", "Layoune", "Youssoufia"], "39 — El Oued": ["El Oued", "Robbah", "Oued El Alenda", "Beni Guecha", "Nakhla", "Guemar", "Hamraia", "Reguiba", "Debila", "Magrane", "Mih Ouansa", "Hassi Khalifa", "Trifaoui", "Taleb Larbi", "Bayadha"], "40 — Khenchela": ["Khenchela", "Kais", "El Hamma", "Ain Touila", "Taouzianat", "Baghai", "Chelia", "Babar", "Fais", "Djellal", "Ouled Rechache", "M'Toussa", "Bouhmama", "El Oueldja", "Remila"], "41 — Souk Ahras": ["Souk Ahras", "Sedrata", "Haddada", "Mechroha", "Ain Soltane", "Ouled Drareb", "Tiffech", "Taoura", "Zaarouria", "Bir Bouhouche", "Madjer", "Sidi Fredj", "Oum El Adhaim", "Kheiter", "M'Daourouch"], "42 — Tipaza": ["Tipaza", "Hadjout", "Sidi Amar", "Gouraya", "Cherchell", "Damous", "Menaceur", "Fouka", "Bou Ismail", "Kolea", "Attatba", "Ahmar El Ain", "Sidi Ghiles", "Bou Haroun", "Nador"], "43 — Mila": ["Mila", "Ferdjioua", "Chelghab Laid", "Tassadane Haddada", "Teleghma", "Oued Athmania", "Tadjenanet", "Grarem Gouga", "Terraiibana", "Ahmed Rached", "Rouached", "Aïn Mellouk", "Mihoub", "Sidi Merouane", "Ghebala"], "44 — Aïn Defla": ["Ain Defla", "Mekhatria", "Bathia", "Aïn Bouyahia", "Tiberkanine", "Khemis Miliana", "Hoceinia", "Rouina", "Boumedfaa", "Aïn Lechiakh", "Djemaa Ouled Cheikh", "Abi El Khasibs", "Tacheta Zegagha", "Ain Soltane", "El Attaf"], "45 — Naâma": ["Naama", "Mecheria", "Aïn Séfra", "Tiout", "Sfissifa", "Moghrar", "Djéniane Bourzeg", "Kasdir", "El Biodh", "Ain Ben Khelil"], "46 — Aïn Témouchent": ["Ain Temouchent", "Hammam Bouhadjar", "Aghlal", "Ain El Arbaa", "Ain Kihel", "Beni Saf", "Ouled Boudjemaa", "Chentouf", "Sidi Safi", "Terga", "Aoubellil", "Ain Tolba", "Sidi Ben Adda", "Hassi El Ghella", "Bou Zedjar"], "47 — Ghardaïa": ["Ghardaia", "El Meniaa", "Berriane", "Metlili", "El Atteuf", "Zelfana", "Sebseb", "Bounoura", "Mansoura", "Hassi Fehal", "Dhayet Bendhahoua", "Igrarene", "Taghrdait"], "48 — Relizane": ["Relizane", "Bendaoud", "Sidi M'Hamed Ben Ali", "El H'Madna", "Ain Tarik", "Oued Righ", "Mediouna", "Oued El Djemaa", "Mazouna", "Ramka", "Matmar", "Zemmoura", "Sidi Khettab", "Beni Dergoun", "Sidi Lazreg"], "49 — Timimoun": ["Timimoun", "Ouled Said", "Tinerkouk", "Ksar Kaddour", "Metarfa", "Talmine", "Charouine", "Aougrout", "Deldoul", "Ksabi"], "50 — Bordj Badji Mokhtar": ["Bordj Badji Mokhtar", "Timiaouine", "In Zghmir"], "51 — Ouled Djellal": ["Ouled Djellal", "Sidi Khaled", "Ras El Miad", "Besbes", "Chaiba", "Doucen", "Beni Ikhlef", "M'Liliha"], "52 — Béni Abbès": ["Beni Abbes", "Tabelbala", "Igli", "Kerzaz", "Ouled Khoudir", "Tamtert", "Timoudi", "Ksar El Maadjed", "El Ouata"], "53 — In Salah": ["In Salah", "In Ghar", "Foggaret Ezzaouia", "Tin Amzi", "Ain Salah"], "54 — In Guezzam": ["In Guezzam", "Tin Zaouatine", "Ain Amguel"], "55 — Touggourt": ["Touggourt", "Taibet", "Temacine", "Megarine", "El Harihira", "Balidat Ameur", "M'Naguer", "Benaceur", "Sidi Slimane", "Blidet Amor"], "56 — Djanet": ["Djanet", "El Mihan", "Bordj El Haouass"], "57 — El Meniaa": ["El Menia", "Hassi Fehal", "Hassi Gara", "Tin El Koum"], "58 — El M'Ghair": ["El M'Ghair", "Oum Touyour", "Sidi Khelil", "Still", "Djamaa", "M'Rara", "Tendla", "Sidi Amrane", "Ouled Djellal", "Mih Ouensa"]};
+
+// STATE
+const state={worker:null,token:null,orders:[],products:[],filter:'all',editingOrder:null};
+const DEMO_ORDERS=[
+  {order:'#10301',name:'Amine Benali',phone:'0555123456',wilaya:'16 \u2014 Alger',commune:'Hydra',product:'Nutsa Pistachio 1,5 KG \xd7 1',total:4150,status:'Pending',date:new Date(Date.now()-5*60000).toISOString()},
+  {order:'#10300',name:'Yasmine Kaci',phone:'0661987654',wilaya:'31 \u2014 Oran',commune:'Oran',product:'Nutsa Chococo 1,5 KG \xd7 2',total:8300,status:'Pending',date:new Date(Date.now()-12*60000).toISOString()},
+  {order:'#10299',name:'Mohamed Saidi',phone:'0770456123',wilaya:'25 \u2014 Constantine',commune:'Constantine',product:'Nutsa Pistachio 1,5 KG \xd7 1',total:4150,status:'No Answer',date:new Date(Date.now()-25*60000).toISOString()},
+  {order:'#10297',name:'Lina Meziane',phone:'0554789012',wilaya:'09 \u2014 Blida',commune:'Blida',product:'Nutsa Pistachio 2,5 KG \xd7 1',total:6500,status:'Callback',date:new Date(Date.now()-40*60000).toISOString()},
+  {order:'#10295',name:'Karim Amrani',phone:'0660321456',wilaya:'16 \u2014 Alger',commune:'Kouba',product:'Nutsa Pistachio 1,5 KG \xd7 3',total:12450,status:'Confirmed',date:new Date(Date.now()-60*60000).toISOString()},
+  {order:'#10293',name:'Sara Boudiaf',phone:'0771234567',wilaya:'19 \u2014 Setif',commune:'Setif',product:'Nutsa Chococo 1,5 KG \xd7 1',total:4150,status:'Livré',date:new Date(Date.now()-120*60000).toISOString()}
+];
+const DEMO_PRODUCTS=[
+  {id:'63540058554737',title:'Nutsa Pistachio 1,5 KG',price:4150},
+  {id:'63540058587505',title:'Nutsa Chococo 1,5 KG',price:4150},
+  {id:'63540058620273',title:'Nutsa Pistachio 2,5 KG',price:6500},
+  {id:'63540058653041',title:'Nutsa Rocher 2,5 KG',price:6800},
+  {id:'63540058685809',title:'Nutsa Pistachio 12 KG',price:28000}
+];
+
+// AUTH
+let pinBuffer='',selectedWorker=null;
+function selectWorker(w){selectedWorker=w;document.querySelectorAll('.worker-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.worker)===w));clearPin();}
+function pinKey(k){if(pinBuffer.length>=4)return;pinBuffer+=k;updatePinDots();if(pinBuffer.length===4)setTimeout(submitPin,150);}
+function pinBackspace(){pinBuffer=pinBuffer.slice(0,-1);updatePinDots();}
+function updatePinDots(){for(let i=0;i<4;i++)document.getElementById('dot-'+i).classList.toggle('filled',i<pinBuffer.length);}
+function clearPin(){pinBuffer='';updatePinDots();document.getElementById('login-error').classList.remove('show');}
+
+async function submitPin(){
+  if(!selectedWorker){showLoginError('Sélectionnez un agent.');return;}
+  if(pinBuffer.length!==4){showLoginError('Entrez 4 chiffres.');return;}
+  if(CONFIG.DEMO_MODE){const pins={1:'4821',2:'7356'};if(pinBuffer!==pins[selectedWorker]){showLoginError('PIN incorrect.');clearPin();return;}state.worker=selectedWorker;state.token='demo';enterApp();return;}
+  try{
+    const res=await gasGet({action:'worker_login',worker:selectedWorker,pin:pinBuffer});
+    if(res.ok){state.worker=selectedWorker;state.token=res.token;sessionStorage.setItem('nutsa_wtoken',res.token);sessionStorage.setItem('nutsa_wnum',selectedWorker);enterApp();}
+    else{showLoginError('PIN incorrect.');clearPin();}
+  }catch(e){showLoginError('Erreur connexion.');clearPin();}
+}
+
+function showLoginError(msg){
+  const el=document.getElementById('login-error');el.textContent=msg;el.classList.add('show');
+  document.querySelectorAll('.pin-dot').forEach(d=>{d.style.background='var(--red)';d.style.borderColor='var(--red)';});
+  setTimeout(()=>document.querySelectorAll('.pin-dot').forEach(d=>{d.style.background='';d.style.borderColor='';}),600);
+}
+function logout(){sessionStorage.removeItem('nutsa_wtoken');sessionStorage.removeItem('nutsa_wnum');state.worker=null;state.token=null;state.orders=[];document.getElementById('app-screen').style.display='none';document.getElementById('login-screen').style.display='flex';clearPin();selectedWorker=null;document.querySelectorAll('.worker-btn').forEach(b=>b.classList.remove('active'));}
+function enterApp(){document.getElementById('login-screen').style.display='none';const app=document.getElementById('app-screen');app.style.display='flex';app.style.flexDirection='column';document.getElementById('worker-chip').textContent='Worker '+state.worker;populateWilayaSelects();loadProducts();loadOrders();}
+
+// GAS
+async function gasGet(params){const url=new URL(CONFIG.GAS_URL);Object.keys(params).forEach(k=>url.searchParams.set(k,params[k]));if(state.token)url.searchParams.set('wtoken',state.token);const res=await fetch(url.toString(),{redirect:'follow'});if(!res.ok)throw new Error('HTTP '+res.status);return res.json();}
+async function gasPost(body){body.wtoken=state.token;const res=await fetch(CONFIG.GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});if(!res.ok)throw new Error('HTTP '+res.status);return res.json();}
+
+// LOAD
+async function loadOrders(){
+  document.getElementById('orders-label').textContent='Actualisation...';
+  if(CONFIG.DEMO_MODE){state.orders=DEMO_ORDERS;renderOrders();return;}
+  try{const res=await gasGet({action:'worker_orders',worker:state.worker});if(res.ok){state.orders=res.orders||[];renderOrders();}else{showToast('Erreur: '+(res.error||'?'),'error');state.orders=DEMO_ORDERS;renderOrders();}}
+  catch(e){showToast('Mode demo (GAS injoignable)','error');state.orders=DEMO_ORDERS;renderOrders();}
+}
+async function loadProducts(){if(CONFIG.DEMO_MODE){state.products=DEMO_PRODUCTS;return;}try{const res=await gasGet({action:'get_products'});if(res.ok)state.products=res.products||[];}catch(e){state.products=DEMO_PRODUCTS;}}
+
+// RENDER
+function setFilter(f){state.filter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.f===f));renderOrders();}
+function renderOrders(){
+  const filtered=state.filter==='all'?state.orders:state.orders.filter(o=>o.status===state.filter);
+  const counts={};state.orders.forEach(o=>{counts[o.status]=(counts[o.status]||0)+1;});
+  document.getElementById('fc-all').textContent=state.orders.length;
+  document.getElementById('fc-Pending').textContent=counts['Pending']||0;
+  document.getElementById('fc-Confirmed').textContent=counts['Confirmed']||0;
+  document.getElementById('fc-NoAnswer').textContent=counts['No Answer']||0;
+  document.getElementById('fc-Callback').textContent=counts['Callback']||0;
+  document.getElementById('fc-Cancelled').textContent=counts['Cancelled']||0;
+  document.getElementById('fc-Livr').textContent=counts['Livré']||0;
+  const confirmed=counts['Confirmed']||0;
+  const decided=state.orders.filter(o=>['Confirmed','Cancelled','Livré'].includes(o.status)).length;
+  const rate=decided>0?Math.round((confirmed/decided)*100):0;
+  document.getElementById('stat-total').textContent=state.orders.length;
+  document.getElementById('stat-confirmed').textContent=confirmed;
+  document.getElementById('stat-rate').textContent=rate+'%';
+  document.getElementById('stat-noanswer').textContent=counts['No Answer']||0;
+  document.getElementById('stat-pending').textContent=counts['Pending']||0;
+  document.getElementById('orders-label').textContent=state.filter==='all'?state.orders.length+' commandes assignées':filtered.length+' · '+state.filter;
+  const grid=document.getElementById('orders-grid');
+  if(!filtered.length){grid.innerHTML='<div class="empty-state">Aucune commande<small>Aucun résultat pour ce filtre</small></div>';return;}
+  grid.innerHTML=filtered.map(renderCard).join('');
+}
+
+function renderCard(o){
+  const isPending=o.status==='Pending',isCallback=o.status==='Callback',isNoAns=o.status==='No Answer';
+  const isDone=['Confirmed','Cancelled','Livré'].includes(o.status);
+  const sta=o.status.replace(' ','.');
+  let actions='';
+  if(isPending)actions='<button class="action-btn confirm" onclick="updateStatus(\''+o.order+'\',\'Confirmed\')">✓ Confirmer</button><button class="action-btn noanswer" onclick="updateStatus(\''+o.order+'\',\'No Answer\')">Sans réponse</button><button class="action-btn callback" onclick="updateStatus(\''+o.order+'\',\'Callback\')">↩ Rappel</button><button class="action-btn cancel" onclick="confirmCancel(\''+o.order+'\')">✗ Annuler</button>';
+  else if(isCallback)actions='<button class="action-btn confirm" onclick="updateStatus(\''+o.order+'\',\'Confirmed\')">✓ Confirmer</button><button class="action-btn noanswer" onclick="updateStatus(\''+o.order+'\',\'No Answer\')">Sans réponse</button><button class="action-btn cancel" onclick="confirmCancel(\''+o.order+'\')">✗ Annuler</button>';
+  else if(isNoAns)actions='<button class="action-btn confirm" onclick="updateStatus(\''+o.order+'\',\'Confirmed\')">✓ Confirmer</button><button class="action-btn callback" onclick="updateStatus(\''+o.order+'\',\'Callback\')">↩ Rappel</button><button class="action-btn cancel" onclick="confirmCancel(\''+o.order+'\')">✗ Annuler</button>';
+  const editBtn=!isDone?'<button class="action-btn edit" onclick="openEditModal(\''+o.order+'\')">✏ Modifier</button>':'';
+  const hasActions=actions||editBtn;
+  const wilayaShort=((o.wilaya||'').split('—')[1]||'').trim();
+  return '<div class="order-card status-'+o.status.replace(' ','-')+'">'
+    +'<div class="card-head"><span class="card-order-num">'+o.order+'</span><span class="card-time">'+timeAgo(o.date)+'</span><span class="status-badge '+sta+'">'+o.status+'</span></div>'
+    +'<div class="card-body"><div class="customer-name">'+(o.name||'—')+'</div>'
+    +'<a class="phone-btn" href="tel:'+o.phone+'"><span>📞</span><span>'+formatPhone(o.phone)+'</span><span class="call-label">Appeler</span></a>'
+    +'<div class="card-info">'
+    +'<div class="info-row"><span class="ico">📍</span><span>'+(o.commune||'—')+', <strong>'+wilayaShort+'</strong></span></div>'
+    +'<div class="info-row"><span class="ico">🛒</span><span>'+(o.product||'—')+'</span></div>'
+    +'</div></div>'
+    +(hasActions?'<div class="card-actions">'+actions+editBtn+'</div>':'')
+    +'</div>';
+}
+
+// ACTIONS
+async function updateStatus(orderNum,newStatus){
+  const order=state.orders.find(o=>o.order===orderNum);if(!order)return;
+  order._prev=order.status;order.status=newStatus;renderOrders();showToast('Mise à jour...');
+  if(CONFIG.DEMO_MODE){showToast('Statut: '+newStatus,'success');return;}
+  try{
+    const res=await gasPost({action:'worker_update_status',order_num:orderNum,status:newStatus,worker:state.worker});
+    if(res.ok)showToast(newStatus==='Confirmed'?'✓ Confirmé · Envoyé à Anderson':'Statut mis à jour','success');
+    else{order.status=order._prev||'Pending';renderOrders();showToast('Erreur: '+(res.error||'?'),'error');}
+  }catch(e){showToast('Erreur réseau','error');}
+}
+function confirmCancel(orderNum){if(confirm('Annuler la commande '+orderNum+' ?'))updateStatus(orderNum,'Cancelled');}
+
+// EDIT MODAL
+function openEditModal(orderNum){
+  const order=state.orders.find(o=>o.order===orderNum);if(!order)return;
+  state.editingOrder=orderNum;
+  document.getElementById('edit-modal-sub').textContent=orderNum+' · '+(order.name||'');
+  document.getElementById('edit-name').value=order.name||'';
+  document.getElementById('edit-phone').value=order.phone||'';
+  const ws=document.getElementById('edit-wilaya');ws.value=order.wilaya||'';
+  populateCommunes('edit-commune','edit-wilaya');
+  setTimeout(()=>{document.getElementById('edit-commune').value=order.commune||'';},50);
+  const lines=document.getElementById('edit-product-lines');lines.innerHTML='';
+  const parts=(order.product||'').split(',').map(s=>s.trim()).filter(Boolean);
+  parts.forEach(part=>{const m=part.match(/^(.+?)\s*[×x]\s*(\d+)$/);addProductLine('edit-product-lines',m?m[1].trim():part,m?parseInt(m[2]):1);});
+  if(!parts.length)addProductLine('edit-product-lines');
+  openModal('edit-modal');
+}
+async function saveEdit(){
+  const orderNum=state.editingOrder;const order=state.orders.find(o=>o.order===orderNum);if(!order)return;
+  const name=document.getElementById('edit-name').value.trim(),phone=document.getElementById('edit-phone').value.trim();
+  const wilaya=document.getElementById('edit-wilaya').value,commune=document.getElementById('edit-commune').value;
+  const products=collectProductLines('edit-product-lines');
+  if(!name||!phone||!wilaya||!commune||!products.length){showToast('Remplissez tous les champs','error');return;}
+  const productStr=products.map(p=>p.title+' × '+p.qty).join(', ');
+  const total=products.reduce((s,p)=>s+(p.price*p.qty),0);
+  Object.assign(order,{name,phone,wilaya,commune,product:productStr,total});
+  renderOrders();closeModal('edit-modal');showToast('Mise à jour...');
+  if(CONFIG.DEMO_MODE){showToast('Modifié (démo)','success');return;}
+  try{const res=await gasPost({action:'worker_update_order',order_num:orderNum,name,phone,wilaya,commune,product:productStr,total,worker:state.worker});if(res.ok)showToast('Commande modifiée ✓','success');else showToast('Erreur: '+(res.error||'?'),'error');}catch(e){showToast('Erreur réseau','error');}
+}
+
+// ADD MODAL
+function openAddModal(){document.getElementById('add-name').value='';document.getElementById('add-phone').value='';document.getElementById('add-wilaya').value='';document.getElementById('add-commune').innerHTML='<option value="">— commune —</option>';document.getElementById('add-product-lines').innerHTML='';addProductLine('add-product-lines');openModal('add-modal');}
+async function saveNewOrder(){
+  const name=document.getElementById('add-name').value.trim(),phone=document.getElementById('add-phone').value.trim();
+  const wilaya=document.getElementById('add-wilaya').value,commune=document.getElementById('add-commune').value;
+  const products=collectProductLines('add-product-lines');
+  if(!name||!phone||!wilaya||!commune||!products.length){showToast('Remplissez tous les champs','error');return;}
+  const productStr=products.map(p=>p.title+' × '+p.qty).join(', ');
+  const total=products.reduce((s,p)=>s+(p.price*p.qty),0);
+  closeModal('add-modal');showToast('Création...');
+  if(CONFIG.DEMO_MODE){state.orders.unshift({order:'#'+(10400+Math.floor(Math.random()*100)),name,phone,wilaya,commune,product:productStr,total,status:'Pending',date:new Date().toISOString()});renderOrders();showToast('Commande créée (démo) ✓','success');return;}
+  try{const res=await gasPost({action:'worker_add_order',name,phone,wilaya,commune,product:productStr,total,worker:state.worker});if(res.ok){await loadOrders();showToast('Commande créée ✓','success');}else showToast('Erreur: '+(res.error||'?'),'error');}catch(e){showToast('Erreur réseau','error');}
+}
+
+// PRODUCT LINES
+function addProductLine(containerId,preTitle,preQty){
+  const container=document.getElementById(containerId);const div=document.createElement('div');div.className='product-line';
+  const options=state.products.map(p=>'<option value="'+p.id+'" data-title="'+p.title+'" data-price="'+p.price+'"'+(preTitle&&p.title.includes(preTitle)?' selected':'')+'>'+p.title+' — '+fmt(p.price)+' DA</option>').join('');
+  div.innerHTML='<select class="form-input product-select"><option value="">— produit —</option>'+options+'</select><input type="number" class="form-input product-qty" value="'+(preQty||1)+'" min="1" max="99"><button class="remove-product-btn" onclick="this.parentElement.remove()">×</button>';
+  container.appendChild(div);
+}
+function collectProductLines(containerId){
+  const result=[];document.querySelectorAll('#'+containerId+' .product-line').forEach(line=>{const sel=line.querySelector('.product-select');const qty=parseInt(line.querySelector('.product-qty').value)||1;if(sel.value){const opt=sel.options[sel.selectedIndex];result.push({id:sel.value,title:opt.dataset.title||opt.text.split('—')[0].trim(),price:parseFloat(opt.dataset.price)||0,qty});}});return result;
+}
+
+// WILAYA
+function populateWilayaSelects(){const keys=Object.keys(WILAYAS_DATA).sort();['edit-wilaya','add-wilaya'].forEach(id=>{const sel=document.getElementById(id);sel.innerHTML='<option value="">— wilaya —</option>';keys.forEach(k=>{const opt=document.createElement('option');opt.value=k;opt.textContent=k;sel.appendChild(opt);});});}
+function populateCommunes(communeId,wilayaId){const w=document.getElementById(wilayaId).value;const sel=document.getElementById(communeId);sel.innerHTML='<option value="">— commune —</option>';if(!w||!WILAYAS_DATA[w])return;WILAYAS_DATA[w].forEach(c=>{const opt=document.createElement('option');opt.value=c;opt.textContent=c;sel.appendChild(opt);});}
+
+// MODAL / TOAST
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+let toastTimer;
+function showToast(msg,type){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(type?' '+type:'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);}
+
+// UTILS
+function timeAgo(iso){if(!iso)return'—';const d=new Date(iso);if(isNaN(d))return iso;const m=Math.floor((Date.now()-d)/60000);if(m<1)return'maintenant';if(m<60)return'il y a '+m+' min';if(m<1440)return'il y a '+Math.floor(m/60)+' h';return'il y a '+Math.floor(m/1440)+' j';}
+function formatPhone(p){if(!p)return'—';const s=String(p).replace(/\D/g,'');if(s.length===10)return s.slice(0,4)+' '+s.slice(4,7)+' '+s.slice(7);return p;}
+function fmt(n){return Math.round(n||0).toLocaleString('fr-FR').replace(/,/g,' ');}
+
+// BOOT
+window.addEventListener('load',()=>{const token=sessionStorage.getItem('nutsa_wtoken');const worker=sessionStorage.getItem('nutsa_wnum');if(token&&worker){state.token=token;state.worker=Number(worker);selectedWorker=Number(worker);enterApp();}});
+setInterval(()=>{if(state.worker)loadOrders();},90000);
+</script>
+</body>
+</html>
